@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1](https://github.com/Caputchin/caputchin-wordpress/compare/caputchin-wordpress-v0.2.0...caputchin-wordpress-v0.2.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* give the plugin its own Plugin URI ([3a0474f](https://github.com/Caputchin/caputchin-wordpress/commit/3a0474f7cefd36024d4d44829e27364a0101f216))
+* give the plugin its own Plugin URI ([694284c](https://github.com/Caputchin/caputchin-wordpress/commit/694284c709a33b02808341524e5e89f4ab4a6c22))
+
 ## [0.2.0](https://github.com/Caputchin/caputchin-wordpress/compare/caputchin-wordpress-v0.1.1...caputchin-wordpress-v0.2.0) (2026-11-02)
 
 
