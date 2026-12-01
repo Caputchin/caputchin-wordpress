@@ -1,6 +1,6 @@
 # Caputchin for WordPress
 
-Privacy-first, surveillance-free bot verification for WordPress forms. This plugin adds the Caputchin widget to your forms and verifies each submission on your server before it is accepted.
+Privacy-first, surveillance-free bot verification for WordPress forms. This plugin adds the [Caputchin](https://caputchin.com/?ref=wp-readme&utm_source=github&utm_medium=referral&utm_campaign=2026-12-always-on) widget to your forms and verifies each submission on your server before it is accepted.
 
 User-facing documentation lives in [`readme.txt`](readme.txt) (the WordPress.org plugin readme). This file is for people working on the plugin.
 
