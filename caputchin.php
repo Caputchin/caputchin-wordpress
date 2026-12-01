@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Caputchin
- * Plugin URI:        https://caputchin.com
+ * Plugin URI:        https://github.com/Caputchin/caputchin-wordpress
  * Description:       Add the Caputchin bot-verification widget to WordPress forms and verify on your server. Privacy-first, surveillance-free.
  * x-release-please-start-version
  * Version:           0.2.0
