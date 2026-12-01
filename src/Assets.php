@@ -30,6 +30,11 @@ final class Assets {
 		if ( ! wp_script_is( self::SCRIPT_HANDLE, 'registered' ) ) {
 			// The bundle ships with the plugin, so the plugin version busts caches when it changes.
 			wp_register_script( self::SCRIPT_HANDLE, self::src(), array(), CAPUTCHIN_VERSION, true );
+			// The bundled Cap library carries a hidden "Secured by Cap" credit whose
+			// click would send this site's hostname, URL and referrer to trycap.dev.
+			// WordPress.org guideline 10 allows no credit link on the public site by
+			// default, so the referral fields are always off.
+			wp_add_inline_script( self::SCRIPT_HANDLE, 'window.CAP_DISABLE_WIDGET_REF = true;', 'before' );
 		}
 		if ( ! wp_style_is( self::STYLE_HANDLE, 'registered' ) ) {
 			wp_register_style( self::STYLE_HANDLE, CAPUTCHIN_URL . 'assets/caputchin.css', array(), CAPUTCHIN_VERSION );
@@ -68,9 +73,11 @@ final class Assets {
 		if ( self::SCRIPT_HANDLE !== $handle ) {
 			return $tag;
 		}
-		if ( false !== strpos( $tag, ' defer' ) ) {
+		// Only the external bundle tag: $tag also holds the inline "before"
+		// script, where defer has no meaning.
+		if ( preg_match( '/<script(?=[^>]*\ssrc=)[^>]*\sdefer\b/', $tag ) ) {
 			return $tag;
 		}
-		return str_replace( '<script ', '<script defer ', $tag );
+		return (string) preg_replace( '/<script(?=[^>]*\ssrc=)\s/', '<script defer ', $tag, 1 );
 	}
 }
