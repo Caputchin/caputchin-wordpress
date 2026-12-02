@@ -6,6 +6,7 @@
 namespace Caputchin\WP\Tests\Integrations;
 
 use Brain\Monkey;
+use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use Caputchin\WP\Integrations\FluentForms;
 use PHPUnit\Framework\TestCase;
@@ -59,10 +60,12 @@ final class FluentFormsTest extends TestCase {
 
 	public function test_hooks_whitelist_the_token_and_read_the_parsed_form_data(): void {
 		$adapter = new FluentForms();
+		Filters\expectAdded( 'fluentform/white_listed_fields' )->once()->with( array( $adapter, 'allow_token_field' ) );
+		// Two accepted args: without the parsed form data every submit fails closed (CAP-647).
+		Filters\expectAdded( 'fluentform/validation_errors' )->once()->with( array( $adapter, 'validate' ), 10, 2 );
+		Filters\expectAdded( 'fluentform/insert_response_data' )->once()->with( array( $adapter, 'drop_token_field' ) );
 		$adapter->hooks();
-		$this->assertNotFalse( has_filter( 'fluentform/white_listed_fields', array( $adapter, 'allow_token_field' ) ) );
-		$this->assertNotFalse( has_filter( 'fluentform/validation_errors', array( $adapter, 'validate' ) ) );
-		$this->assertNotFalse( has_filter( 'fluentform/insert_response_data', array( $adapter, 'drop_token_field' ) ) );
+		$this->assertSame( 10, has_filter( 'fluentform/validation_errors', array( $adapter, 'validate' ) ) );
 	}
 
 	public function test_token_in_parsed_form_data_passes_without_a_top_level_post_field(): void {
