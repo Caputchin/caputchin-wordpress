@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.2](https://github.com/Caputchin/caputchin-wordpress/compare/caputchin-wordpress-v0.2.1...caputchin-wordpress-v0.2.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* read the Fluent Forms token from its parsed form data, not top-level $_POST ([626c1e1](https://github.com/Caputchin/caputchin-wordpress/commit/626c1e1f44ec599f950320d5c64bd7c08aa2af0e))
+* read the Fluent Forms token from its parsed form data, not top-level $_POST ([7a27950](https://github.com/Caputchin/caputchin-wordpress/commit/7a27950c9e60c279af55e27d839b68b902e74ce2))
+* turn off the bundled Cap credit's referral data on the public site ([470d741](https://github.com/Caputchin/caputchin-wordpress/commit/470d741e903b57f808f41bd08666b2db35f349fe))
+* turn off the bundled Cap credit's referral data on the public site ([8640db5](https://github.com/Caputchin/caputchin-wordpress/commit/8640db5afd1dfc7444786d886c489c62f826867e))
+
 ## [0.2.1](https://github.com/Caputchin/caputchin-wordpress/compare/caputchin-wordpress-v0.2.0...caputchin-wordpress-v0.2.1) (2026-12-01)
 
 
