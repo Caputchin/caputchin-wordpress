@@ -48,11 +48,36 @@ abstract class AbstractIntegration implements IntegrationInterface {
 	}
 
 	/**
+	 * The token from form data a host plugin parsed itself.
+	 *
+	 * For hosts that do not post their fields as top-level $_POST keys (Fluent
+	 * Forms sends them url-encoded inside one field) and hand the parsed fields
+	 * to their validation hook instead.
+	 *
+	 * @param mixed $fields The host's parsed form data, keyed by field name.
+	 */
+	protected function token_from_fields( $fields ): string {
+		if ( ! is_array( $fields ) || ! isset( $fields['caputchin-token'] ) || ! is_string( $fields['caputchin-token'] ) ) {
+			return '';
+		}
+		return sanitize_text_field( $fields['caputchin-token'] );
+	}
+
+	/**
 	 * Verify the submitted token. Fail-closed by construction (see Verifier).
 	 */
 	protected function verify_request(): VerifyResult {
+		return $this->verify_token( $this->token_from_request() );
+	}
+
+	/**
+	 * Verify a token the adapter read itself. Fail-closed by construction.
+	 *
+	 * @param string $token The submitted token, possibly empty.
+	 */
+	protected function verify_token( string $token ): VerifyResult {
 		$verifier = new Verifier( Options::secret() );
-		return $verifier->verify( $this->token_from_request() );
+		return $verifier->verify( $token );
 	}
 
 	/**
