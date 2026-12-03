@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.3](https://github.com/Caputchin/caputchin-wordpress/compare/caputchin-wordpress-v0.2.2...caputchin-wordpress-v0.2.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* give Contact Form 7 a fresh token after each checked submit ([f1827e7](https://github.com/Caputchin/caputchin-wordpress/commit/f1827e79d372af4bb3af26cc27fe825d5c790f6b))
+* keep Contact Form 7 submits verified after 10 minutes and on resubmit ([7d871a9](https://github.com/Caputchin/caputchin-wordpress/commit/7d871a985ccdf708782d31189987b984beb01cdb))
+* ship widget 3.8.0, which renews the token before it expires ([f196532](https://github.com/Caputchin/caputchin-wordpress/commit/f196532dafdf909d4950178dc0650fa834c8445e))
+
 ## [0.2.2](https://github.com/Caputchin/caputchin-wordpress/compare/caputchin-wordpress-v0.2.1...caputchin-wordpress-v0.2.2) (2026-12-02)
 
 
