@@ -98,7 +98,7 @@ The widget script itself ships inside this plugin and is served by your site.
 
 The widget bundle in `assets/widget/` is the published `@caputchin/widget` package, copied unchanged with `bin/vendor-widget.sh`. Its version is in `assets/widget/VERSION`.
 
-* Widget source and build: https://github.com/Caputchin/caputchin-sdk/tree/widget-v3.6.0/packages/widget (the tag matching `assets/widget/VERSION`)
+* Widget source and build: https://github.com/Caputchin/caputchin-sdk/tree/widget-v3.8.0/packages/widget (the tag matching `assets/widget/VERSION`)
 * Plugin source: https://github.com/Caputchin/caputchin-wordpress
 * The bundle includes Cap (https://github.com/tiagozip/cap) and pako (https://github.com/nodeca/pako). See `assets/widget/NOTICE` for their licenses.
 

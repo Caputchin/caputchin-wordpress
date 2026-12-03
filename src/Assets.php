@@ -13,8 +13,8 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Assets {
 
-	private const SCRIPT_HANDLE = 'caputchin-widget';
-	private const STYLE_HANDLE  = 'caputchin-widget-layout';
+	public const SCRIPT_HANDLE = 'caputchin-widget';
+	private const STYLE_HANDLE = 'caputchin-widget-layout';
 
 	public function hooks(): void {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );

@@ -1156,7 +1156,7 @@ var Caputchin = (() => {
           simpleFailed: "\u5931\u8D25",
           brandName: "Caputchin",
           brandTag: "\u89C6\u800C\u4E0D\u89C1",
-          simpleAriaCheckbox: "\u9A8C\u8BC1\u60A8\u662F\u771F\u4EBA",
+          simpleAriaCheckbox: "\u9A8C\u8BC1\u4F60\u662F\u771F\u4EBA",
           simpleAriaStatus: "Caputchin \u9A8C\u8BC1\u72B6\u6001",
           overlayClose: "\u5173\u95ED",
           frameTitle: "Caputchin \u9A8C\u8BC1\u6311\u6218"
@@ -1198,7 +1198,7 @@ var Caputchin = (() => {
           simpleFailed: "\xC9chec",
           brandName: "Caputchin",
           brandTag: "les yeux ferm\xE9s",
-          simpleAriaCheckbox: "V\xE9rifiez que vous \xEAtes humain",
+          simpleAriaCheckbox: "V\xE9rifie que tu es humain",
           simpleAriaStatus: "\xC9tat de v\xE9rification Caputchin",
           overlayClose: "Fermer",
           frameTitle: "D\xE9fi de v\xE9rification Caputchin"
@@ -1226,7 +1226,7 @@ var Caputchin = (() => {
           simpleFailed: "\u041E\u0448\u0438\u0431\u043A\u0430",
           brandName: "Caputchin",
           brandTag: "\u0437\u0430\u043A\u0440\u044B\u0432\u0430\u0435\u043C \u0433\u043B\u0430\u0437\u0430",
-          simpleAriaCheckbox: "\u041F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u0435, \u0447\u0442\u043E \u0432\u044B \u0447\u0435\u043B\u043E\u0432\u0435\u043A",
+          simpleAriaCheckbox: "\u041F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438, \u0447\u0442\u043E \u0442\u044B \u0447\u0435\u043B\u043E\u0432\u0435\u043A",
           simpleAriaStatus: "\u0421\u0442\u0430\u0442\u0443\u0441 \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0438 Caputchin",
           overlayClose: "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
           frameTitle: "\u041F\u0440\u043E\u0432\u0435\u0440\u043E\u0447\u043D\u043E\u0435 \u0437\u0430\u0434\u0430\u043D\u0438\u0435 Caputchin"
@@ -1268,7 +1268,7 @@ var Caputchin = (() => {
           simpleFailed: "Gagal",
           brandName: "Caputchin",
           brandTag: "kami tutup mata",
-          simpleAriaCheckbox: "Verifikasi bahwa Anda manusia",
+          simpleAriaCheckbox: "Verifikasi bahwa kamu manusia",
           simpleAriaStatus: "Status verifikasi Caputchin",
           overlayClose: "Tutup",
           frameTitle: "Tantangan verifikasi Caputchin"
@@ -1444,16 +1444,25 @@ var Caputchin = (() => {
 
   // src/skin/widget-shell-skin.ts
   var PRESETS = caputchin_default.skins?.presets ?? {};
-  var HARDCODED_LIGHT = {
-    ...PRESETS["light"] ?? {},
-    brand_logo: logo_light_default
-  };
   var BRAND_LOGO_BY_THEME = {
     light: logo_light_default,
     dark: logo_dark_default
   };
+  function bundledPreset(name) {
+    return {
+      ...PRESETS[name] ?? {},
+      brand_logo: BRAND_LOGO_BY_THEME[name]
+    };
+  }
+  var HARDCODED_LIGHT = bundledPreset("light");
+  var FALLBACK_BY_THEME = {
+    light: HARDCODED_LIGHT,
+    dark: bundledPreset("dark")
+  };
+  function fallbackTheme(skinSignal) {
+    return skinSignal?.trim().toLowerCase() === "dark" ? "dark" : "light";
+  }
   function toPalette(resolved, theme) {
-    if (!resolved) return { ...HARDCODED_LIGHT, brand_logo: BRAND_LOGO_BY_THEME[theme] };
     const out = { ...HARDCODED_LIGHT };
     for (const key of Object.keys(HARDCODED_LIGHT)) {
       const value = resolved[key];
@@ -1464,8 +1473,12 @@ var Caputchin = (() => {
     }
     return out;
   }
-  function buildWidgetShellSkin(resolved) {
-    const theme = resolved?._theme ?? "light";
+  function buildWidgetShellSkin(resolved, skinSignal) {
+    if (!resolved) {
+      const theme2 = fallbackTheme(skinSignal);
+      return { theme: theme2, palette: { ...FALLBACK_BY_THEME[theme2] }, issues: [] };
+    }
+    const theme = resolved._theme ?? "light";
     return { theme, palette: toPalette(resolved, theme), issues: [] };
   }
 
@@ -1805,6 +1818,7 @@ var Caputchin = (() => {
       }
     };
   }
+  var VISUALLY_HIDDEN = "position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap";
   var stylesInjectedSet = /* @__PURE__ */ new WeakSet();
   function ensureStyles(root) {
     if (stylesInjectedSet.has(root)) return;
@@ -1848,12 +1862,15 @@ var Caputchin = (() => {
       '[data-size="compact"] [part="simple-brand-logo"]{grid-column:auto;grid-row:auto;align-self:center;width:14px;height:14px}',
       '[data-size="compact"] [part="simple-brand-name"]{grid-column:auto;grid-row:auto;place-self:auto;font-size:0.6rem}',
       '[data-size="compact"] [part="simple-brand-tag"]{grid-column:auto;grid-row:auto;place-self:auto;font-size:0.5rem}',
-      '[data-size="compact"] [part="simple-brand-name"]::after{content:" \xB7 ";color:var(--cpt-skin-separator);margin-inline-start:0.1rem}',
+      // The "/ ''" alt text keeps the dot out of the home link's accessible name;
+      // the first declaration is the fallback for engines without alt text.
+      '[data-size="compact"] [part="simple-brand-name"]::after{content:" \xB7 ";content:" \xB7 " / "";color:var(--cpt-skin-separator);margin-inline-start:0.1rem}',
       // --- phone viewports (≤28rem): reclaim the row, float the tagline ---
       // The full brand block (logo + wordmark + tagline) can't sit beside the
       // verify row on a phone without wrapping onto a second line (the "broken"
       // stacked look). Keep the verify row on ONE line and the logo at FULL size
-      // on the trailing edge; hide the wordmark; float the tagline into the
+      // on the trailing edge; visually hide the wordmark (it stays the home
+      // link's accessible name); float the tagline into the
       // bottom-trailing corner (absolute, so it never pushes the row and may
       // overlap the logo, like Friendly Captcha's corner brand). Scoped away from
       // the game's compact brand strip.
@@ -1863,14 +1880,14 @@ var Caputchin = (() => {
       // plain rule can't beat (the compact rule uses !important for the same
       // reason). Without it the row still wraps on a narrow phone / long label.
       '[part="simple-checkbox"]:not([data-size="compact"]){position:relative;flex-wrap:nowrap!important;min-width:0!important}',
-      '[part="simple-checkbox"]:not([data-size="compact"]) [part="simple-brand-name"]{display:none}',
+      `[part="simple-checkbox"]:not([data-size="compact"]) [part="simple-brand-name"]{${VISUALLY_HIDDEN}}`,
       // Tagline floats in the bottom-trailing corner, on top of the full-size
       // logo (which stays in flow, trailing-aligned, at its 32px base size).
       '[part="simple-checkbox"]:not([data-size="compact"]) [part="simple-brand-tag"]{position:absolute;bottom:0.2rem;inset-inline-end:0.4rem;font-size:0.6rem;line-height:1;z-index:1}',
       // Compact strip (the game brand footer): a single right-aligned row, so
-      // there is no corner to float into. Just hide the wordmark (its "·"
-      // separator goes with it via ::after), leaving logo + tagline trailing.
-      '[data-size="compact"] [part="simple-brand-name"]{display:none}',
+      // there is no corner to float into. Just visually hide the wordmark (its
+      // "·" separator goes with it via ::after), leaving logo + tagline trailing.
+      `[data-size="compact"] [part="simple-brand-name"]{${VISUALLY_HIDDEN}}`,
       "}"
     ].join("");
     root.appendChild(style);
@@ -1951,6 +1968,14 @@ var Caputchin = (() => {
     input.value = token;
     form.appendChild(input);
   }
+  function clearHiddenInput(form) {
+    const existing = form.querySelector('input[name="caputchin-token"]');
+    if (existing) existing.value = "";
+  }
+  function requestSubmitFrom(form, submitter) {
+    const own = submitter && submitter.form === form ? submitter : void 0;
+    form.requestSubmit(own);
+  }
 
   // src/triggers/form-submit.ts
   function createFormSubmitTrigger() {
@@ -1960,18 +1985,25 @@ var Caputchin = (() => {
     let started = false;
     let settled = false;
     let pendingSubmit = false;
+    let pendingSubmitter = null;
+    let generation = 0;
     function runVerify(ctx) {
       if (started) return;
       started = true;
+      const gen = generation;
       ctx.runVerification().then(() => {
+        if (gen !== generation) return;
         settled = true;
         if (pendingSubmit) {
           pendingSubmit = false;
-          form?.requestSubmit();
+          if (form) requestSubmitFrom(form, pendingSubmitter);
+          pendingSubmitter = null;
         }
       }).catch(() => {
+        if (gen !== generation) return;
         settled = true;
         pendingSubmit = false;
+        pendingSubmitter = null;
       });
     }
     return {
@@ -1984,11 +2016,13 @@ var Caputchin = (() => {
           e.preventDefault();
           e.stopImmediatePropagation();
           pendingSubmit = true;
+          pendingSubmitter = e.submitter;
           runVerify(ctx);
         };
         form.addEventListener("submit", submitHandler, true);
       },
       deactivate() {
+        generation += 1;
         activateCleanup?.();
         activateCleanup = null;
         if (form && submitHandler) {
@@ -1999,6 +2033,7 @@ var Caputchin = (() => {
         started = false;
         settled = false;
         pendingSubmit = false;
+        pendingSubmitter = null;
       },
       forceStart(ctx) {
         runVerify(ctx);
@@ -2050,6 +2085,8 @@ var Caputchin = (() => {
       lockedToken: null,
       connected: false,
       bootstrapAbort: null,
+      cancelTokenRenewal: null,
+      capRunEpoch: 0,
       gamePresentation: null,
       iframeHost: null,
       gameStartedEmitted: false,
@@ -2057,23 +2094,11 @@ var Caputchin = (() => {
       firstPassFired: false,
       gameResolved: null,
       gamePreferred: null,
+      gameResponsive: true,
       gameBundle: null,
       requiresGame: false,
       gateTicket: null
     };
-  }
-
-  // src/verify/methods-widget.ts
-  function installWidgetMethods(el, state) {
-    Object.defineProperty(el, "start", {
-      value: () => {
-        if (!state.config) return;
-        state.trigger?.forceStart?.(state.triggerCtx);
-      },
-      configurable: true,
-      writable: false,
-      enumerable: false
-    });
   }
 
   // src/cap/client.ts
@@ -2157,12 +2182,32 @@ var Caputchin = (() => {
       composed: true
     }));
   }
+  function emitRenew(el, detail) {
+    el.dispatchEvent(new CustomEvent("renew", {
+      detail,
+      bubbles: true,
+      composed: true
+    }));
+  }
+  function emitExpire(el) {
+    el.dispatchEvent(new CustomEvent("expire", {
+      detail: null,
+      bubbles: true,
+      composed: true
+    }));
+  }
 
   // src/verify/form.ts
   function injectTokenIntoEnclosingForm(el, token) {
     const form = el.closest("form");
     if (form instanceof HTMLFormElement) {
       injectHiddenInput(form, token);
+    }
+  }
+  function clearTokenFromEnclosingForm(el) {
+    const form = el.closest("form");
+    if (form instanceof HTMLFormElement) {
+      clearHiddenInput(form);
     }
   }
 
@@ -2213,54 +2258,162 @@ var Caputchin = (() => {
       isCleared: () => cleared
     };
   }
-  function reachSolved(el, state, presentation, wrappedToken) {
+  function reachSolved(el, state, presentation, wrappedToken, renewal = false) {
     const { token, score, durationMs } = wrappedToken;
     injectTokenIntoEnclosingForm(el, token);
     presentation?.setState("verified");
     state.lockedToken = token;
-    emitPass(el, { token, score, durationMs });
+    if (renewal) emitRenew(el, { token });
+    else emitPass(el, { token, score, durationMs });
   }
-  async function awaitCapAndEmitPass(el, state, client, getWrappedToken, presentation, isCleared) {
+  async function awaitCapAndEmitPass(el, state, client, getWrappedToken, presentation, isCleared, isCurrent = () => true, renewal = false) {
     try {
       await client.solve();
     } catch (err) {
       if (state.widgetId) resolveSeedGate(state.widgetId);
-      if (!state.connected) return;
+      if (!state.connected || !isCurrent()) return;
       if (isCleared()) {
         const wrappedToken2 = getWrappedToken();
         if (wrappedToken2) {
-          reachSolved(el, state, presentation, wrappedToken2);
+          reachSolved(el, state, presentation, wrappedToken2, renewal);
           return;
         }
       }
+      if (renewal) return;
       if (!state.gameErrored) {
         fireError(el, "verification-failed", String(err), "cap-solve-failed");
       }
       presentation?.setState("error");
       return;
     }
-    if (!state.connected) return;
+    if (!state.connected || !isCurrent()) return;
     if (state.gameErrored) {
       presentation?.setState("error");
       return;
     }
     const wrappedToken = getWrappedToken();
     if (!wrappedToken) {
+      if (renewal) return;
       fireError(el, "verification-failed", "No wrapped token received from platform", "cap-redeem-failed");
       presentation?.setState("error");
       return;
     }
-    reachSolved(el, state, presentation, wrappedToken);
+    reachSolved(el, state, presentation, wrappedToken, renewal);
+  }
+
+  // src/verify/token-renewal.ts
+  var TOKEN_LIFETIME_MS = 10 * 60 * 1e3;
+  var TOKEN_RENEW_MARGIN_MS = 60 * 1e3;
+  var TOKEN_CHECK_INTERVAL_MS = 15 * 1e3;
+  function scheduleTokenRenewal(startedAtMs, onDue, now = Date.now) {
+    const dueAtMs = startedAtMs + TOKEN_LIFETIME_MS - TOKEN_RENEW_MARGIN_MS;
+    let done = false;
+    const checkDue = () => {
+      if (done || document.visibilityState === "hidden") return;
+      if (now() < dueAtMs) return;
+      cancel();
+      onDue();
+    };
+    const timer = setInterval(checkDue, TOKEN_CHECK_INTERVAL_MS);
+    document.addEventListener("visibilitychange", checkDue);
+    window.addEventListener("pageshow", checkDue);
+    window.addEventListener("focus", checkDue);
+    window.addEventListener("online", checkDue);
+    function cancel() {
+      done = true;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", checkDue);
+      window.removeEventListener("pageshow", checkDue);
+      window.removeEventListener("focus", checkDue);
+      window.removeEventListener("online", checkDue);
+    }
+    return cancel;
   }
 
   // src/verify/run-cap.ts
-  async function runCap(el, state, apiHost) {
+  async function runCap(el, state, apiHost, opts = {}) {
     if (!state.config) return;
-    state.presentation?.setState("verifying");
+    const epoch = (state.capRunEpoch ?? 0) + 1;
+    state.capRunEpoch = epoch;
+    stopTokenRenewal(state);
+    disposeCapClient(state);
+    if (!opts.renewal) state.presentation?.setState("verifying");
+    const startedAtMs = Date.now();
     const { client, getWrappedToken, isCleared } = setupCapSession(state, apiHost, state.config.sitekey, null);
     client.releaseGate({});
-    emitStart(el, null);
-    await awaitCapAndEmitPass(el, state, client, getWrappedToken, state.presentation, isCleared);
+    if (!opts.renewal) emitStart(el, null);
+    const isCurrent = () => state.capRunEpoch === epoch;
+    await awaitCapAndEmitPass(
+      el,
+      state,
+      client,
+      getWrappedToken,
+      state.presentation,
+      isCleared,
+      isCurrent,
+      opts.renewal === true
+    );
+    if (!isCurrent() || !state.connected) return;
+    const wrapped = getWrappedToken();
+    if (!wrapped || state.lockedToken !== wrapped.token) {
+      if (opts.renewal) resetCapWidget(el, state);
+      return;
+    }
+    state.cancelTokenRenewal = scheduleTokenRenewal(startedAtMs, () => onTokenDue(el, state, apiHost, startedAtMs));
+  }
+  function onTokenDue(el, state, apiHost, startedAtMs) {
+    state.cancelTokenRenewal = null;
+    if (!state.connected || !state.config) return;
+    const alive = Date.now() < startedAtMs + TOKEN_LIFETIME_MS - TOKEN_RENEW_MARGIN_MS / 2;
+    if (state.config.trigger === "auto" && alive) {
+      void runCap(el, state, apiHost, { renewal: true });
+      return;
+    }
+    resetCapWidget(el, state);
+    if (state.config?.trigger !== "auto") emitExpire(el);
+  }
+  function resetCapWidget(el, state) {
+    if (!state.config || !state.trigger || !state.triggerCtx) return;
+    state.capRunEpoch = (state.capRunEpoch ?? 0) + 1;
+    stopTokenRenewal(state);
+    disposeCapClient(state);
+    clearTokenFromEnclosingForm(el);
+    state.lockedToken = null;
+    state.presentation?.setState("idle");
+    state.trigger.deactivate();
+    state.trigger.activate(state.triggerCtx);
+  }
+  function stopTokenRenewal(state) {
+    state.cancelTokenRenewal?.();
+    state.cancelTokenRenewal = null;
+  }
+  function disposeCapClient(state) {
+    if (!state.capClient) return;
+    state.capClient.dispose();
+    state.capClient = null;
+    if (state.triggerCtx) state.triggerCtx.capClient = null;
+    state.widgetId = null;
+  }
+
+  // src/verify/methods-widget.ts
+  function installWidgetMethods(el, state) {
+    Object.defineProperty(el, "start", {
+      value: () => {
+        if (!state.config) return;
+        state.trigger?.forceStart?.(state.triggerCtx);
+      },
+      configurable: true,
+      writable: false,
+      enumerable: false
+    });
+    Object.defineProperty(el, "reset", {
+      value: () => {
+        resetCapWidget(el, state);
+      },
+      configurable: true,
+      writable: false,
+      enumerable: false
+    });
   }
 
   // src/bootstrap/client.ts
@@ -2382,6 +2535,7 @@ var Caputchin = (() => {
     if (input.game) params.set("game", input.game);
     if (input.games) params.set("games", input.games);
     if (input.locale) params.set("locale", encodeInlineAxis(input.locale));
+    if (input.nextLangs && input.nextLangs.length > 0) params.set("langs", input.nextLangs.join(","));
     if (input.skin) params.set("skin", encodeInlineAxis(input.skin));
     return `${input.apiHost}/v1/widget/bootstrap?${params.toString()}`;
   }
@@ -2409,6 +2563,19 @@ var Caputchin = (() => {
   }
 
   // src/bootstrap/signals.ts
+  var MAX_NEXT_LANGS = 2;
+  function languageMatchKey(tag) {
+    const subtags = tag.trim().toLowerCase().split(/[-_]/);
+    const base = subtags[0] ?? "";
+    if (base !== "zh") return base;
+    const rest = subtags.slice(1);
+    if (rest.includes("hant")) return "zh-hant";
+    if (rest.includes("hans")) return "zh-hans";
+    return rest.some((s) => s === "tw" || s === "hk" || s === "mo") ? "zh-hant" : "zh-hans";
+  }
+  var SHIPPED_LANGS = new Set(
+    Object.values(caputchin_default.locales.presets).map((preset) => languageMatchKey(preset._lang))
+  );
   function readNavLang() {
     if (typeof navigator === "undefined") return null;
     if (navigator.languages && navigator.languages.length > 0) return navigator.languages[0];
@@ -2425,6 +2592,31 @@ var Caputchin = (() => {
   function resolveLocaleSignal(attr) {
     if (!isAttrMissing(attr)) return attr;
     return readNavLang();
+  }
+  function nextNavLangs() {
+    const langs = navigator.languages ?? [];
+    const primary = langs[0];
+    if (!primary) return null;
+    const seen = /* @__PURE__ */ new Set([languageMatchKey(primary)]);
+    const next = [];
+    for (const tag of langs.slice(1)) {
+      const key = languageMatchKey(tag);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      next.push(key);
+      if (next.length === MAX_NEXT_LANGS) break;
+    }
+    return next.length > 0 ? next : null;
+  }
+  function resolveNextLangsSignal(attr) {
+    if (!isAttrMissing(attr) || typeof navigator === "undefined") return null;
+    const primary = navigator.languages?.[0];
+    if (!primary || SHIPPED_LANGS.has(languageMatchKey(primary))) return null;
+    return nextNavLangs();
+  }
+  function resolveGameNextLangsSignal(attr) {
+    if (!isAttrMissing(attr) || typeof navigator === "undefined") return null;
+    return nextNavLangs();
   }
   function resolveSkinSignal(attr) {
     if (!isAttrMissing(attr)) return attr;
@@ -2448,9 +2640,17 @@ var Caputchin = (() => {
        *  the newest theme always wins. Element-private (not on the state bag) so it
        *  never disturbs the solved token / cap session. */
       __publicField(this, "reskinEpoch", 0);
+      /** Widget axes the server resolved for the current paint (null = degraded
+       *  mount). A failed reskin re-applies them so a bundled-fallback skin still
+       *  follows the new skin signal. */
+      __publicField(this, "lastResolved", null);
       __publicField(this, "reskinAbort", null);
       /** OS color-scheme tracker, installed only when `skin` is auto/absent. */
       __publicField(this, "skinMedia", null);
+      /** `trigger="form-submit"` submit guard for the bootstrap window: the
+       *  trigger's own submit listener attaches only in completeMount, so without
+       *  this a submit right after upgrade posts the form token-less. */
+      __publicField(this, "preMountSubmit", null);
       /** OS light/dark flip → live reskin, but only while `skin` is auto/absent
        *  (an explicit skin attribute wins and is handled by its own attr change). */
       __publicField(this, "onSkinMediaChange", () => {
@@ -2473,12 +2673,14 @@ var Caputchin = (() => {
       const apiHost = apiHostAttr && apiHostAttr.trim() ? apiHostAttr.trim() : "https://verify.caputchin.com";
       this.apiHost = apiHost;
       this.shadowRoot ?? this.attachShadow({ mode: "open" });
+      this.holdSubmitsUntilMounted();
       const abort = new AbortController();
       state.bootstrapAbort = abort;
       void fetchBootstrap({
         apiHost,
         sitekey: state.config.sitekey,
         locale: resolveLocaleSignal(state.config.locale),
+        nextLangs: resolveNextLangsSignal(state.config.locale),
         skin: resolveSkinSignal(state.config.skin),
         signal: abort.signal
       }).then((result) => {
@@ -2506,9 +2708,10 @@ var Caputchin = (() => {
       if (!state.config) return;
       const shadow = this.shadowRoot;
       if (!shadow) return;
+      this.lastResolved = resolved;
       const shell = buildWidgetShell(resolved?.locale ?? null);
       if (shell.direction === "rtl") this.setAttribute("dir", "rtl");
-      const skin = buildWidgetShellSkin(resolved?.skin ?? null);
+      const skin = buildWidgetShellSkin(resolved?.skin ?? null, resolveSkinSignal(this.state.config?.skin));
       this.setAttribute("data-skin-theme", skin.theme);
       applySkinVars(this, skin.palette);
       const shellConfig = buildWidgetShellConfig(resolved?.config ?? null);
@@ -2532,18 +2735,52 @@ var Caputchin = (() => {
         capClient: null
       };
       state.trigger.activate(state.triggerCtx);
+      this.releaseHeldSubmit();
       this.installSkinMedia();
       if (this.dirtyAttrs.size > 0) this.applyAttrChanges();
+    }
+    /** Hold any submit of the enclosing form until the trigger is active
+     *  (`trigger="form-submit"` only). */
+    holdSubmitsUntilMounted() {
+      if (this.state.config?.trigger !== "form-submit") return;
+      const form = findEnclosingForm(this);
+      if (!form) return;
+      const guard = {
+        form,
+        held: false,
+        submitter: null,
+        handler: (e) => {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          guard.held = true;
+          guard.submitter = e.submitter;
+        }
+      };
+      form.addEventListener("submit", guard.handler, true);
+      this.preMountSubmit = guard;
+    }
+    /** Drop the bootstrap-window guard; a submit it held is replayed (with its
+     *  submit button) so the now active trigger intercepts it and verifies before
+     *  the form posts. On disconnect the held submit is dropped: the visitor
+     *  submits again rather than the form posting token-less. */
+    releaseHeldSubmit(replay = true) {
+      const guard = this.preMountSubmit;
+      if (!guard) return;
+      this.preMountSubmit = null;
+      guard.form.removeEventListener("submit", guard.handler, true);
+      if (replay && guard.held) requestSubmitFrom(guard.form, guard.submitter);
     }
     /** @internal Custom Element lifecycle; the browser calls this on removal. */
     disconnectedCallback() {
       const s = this.state;
+      this.releaseHeldSubmit(false);
       s.bootstrapAbort?.abort();
       this.teardownSkinMedia();
       this.reskinAbort?.abort();
       this.reskinAbort = null;
       this.dirtyAttrs.clear();
       this.reinitScheduled = false;
+      stopTokenRenewal(s);
       s.trigger?.deactivate();
       s.presentation?.unmount();
       s.capClient?.dispose();
@@ -2646,17 +2883,22 @@ var Caputchin = (() => {
         apiHost: this.apiHost,
         sitekey: state.config.sitekey,
         locale: resolveLocaleSignal(state.config.locale),
+        nextLangs: resolveNextLangsSignal(state.config.locale),
         skin: resolveSkinSignal(state.config.skin),
         signal: abort.signal
       }).then((result) => {
         if (epoch !== this.reskinEpoch || this.state !== state || !this.state.connected || !this.state.config) return;
-        if (result.kind !== "ok") return;
+        if (result.kind !== "ok") {
+          if (!this.lastResolved?.skin) this.applyResolvedAxes(this.lastResolved);
+          return;
+        }
         this.applyResolvedAxes(result.response.widget?.resolved ?? null);
       });
     }
     applyResolvedAxes(resolved) {
+      this.lastResolved = resolved;
       const shell = buildWidgetShell(resolved?.locale ?? null);
-      const skin = buildWidgetShellSkin(resolved?.skin ?? null);
+      const skin = buildWidgetShellSkin(resolved?.skin ?? null, resolveSkinSignal(this.state.config?.skin));
       this.setAttribute("data-skin-theme", skin.theme);
       if (shell.direction === "rtl") this.setAttribute("dir", "rtl");
       else this.removeAttribute("dir");
@@ -2759,7 +3001,7 @@ var Caputchin = (() => {
     return createOverlayGame(input);
   }
   function createInlineGame(input) {
-    const { host, root: renderRoot, width, height, manual, shell, skin, shellConfig } = input;
+    const { host, root: renderRoot, width, height, manual, fixedAspect, shell, skin, shellConfig } = input;
     const isFullWidth = width === "full";
     const isFullHeight = height === "full";
     const pxWidth = typeof width === "number" ? width : null;
@@ -2768,6 +3010,9 @@ var Caputchin = (() => {
     let iframeSlot = null;
     let badgeSlot = null;
     let subSimple = null;
+    let aspectFit = null;
+    const canFit = !manual && width === "auto" && height === null;
+    let ownsHostMaxWidth = false;
     return {
       mount() {
         var _a, _b;
@@ -2783,6 +3028,8 @@ var Caputchin = (() => {
           const slot = document.createElement("slot");
           slot.setAttribute("part", "game-slot");
           iframeSlot.appendChild(slot);
+        } else if (fixedAspect && canFit) {
+          aspectFit = mountAspectFit(iframeSlot);
         }
         badgeSlot = document.createElement("div");
         badgeSlot.setAttribute("part", "game-badge-slot");
@@ -2816,6 +3063,10 @@ var Caputchin = (() => {
         } else {
           host.style.display = "";
           host.style.width = "";
+          if (!host.style.maxWidth) {
+            host.style.maxWidth = "100%";
+            ownsHostMaxWidth = true;
+          }
         }
         if (isFullHeight) {
           (_a = host.style).display || (_a.display = "block");
@@ -2838,7 +3089,13 @@ var Caputchin = (() => {
       unmount() {
         if (!frame) return;
         subSimple?.unmount();
+        aspectFit?.dispose();
+        aspectFit = null;
         frame.remove();
+        if (ownsHostMaxWidth) {
+          host.style.maxWidth = "";
+          ownsHostMaxWidth = false;
+        }
         if (isFullWidth || isFullHeight || pxWidth !== null || pxHeight !== null) {
           host.style.display = "";
           host.style.width = "";
@@ -2867,7 +3124,11 @@ var Caputchin = (() => {
       applyGeometry(_geometry) {
       },
       getIframeSlot() {
-        return iframeSlot;
+        return aspectFit?.box ?? iframeSlot;
+      },
+      useFixedAspect() {
+        if (!canFit || aspectFit || !iframeSlot || iframeSlot.querySelector("iframe")) return;
+        aspectFit = mountAspectFit(iframeSlot);
       },
       open() {
       },
@@ -2886,8 +3147,10 @@ var Caputchin = (() => {
     }
   }
   function createOverlayGame(input) {
-    const { host, root: renderRoot, layout, manual, width, height, footprintWidth, footprintHeight, shell, skin, shellConfig } = input;
+    const { host, root: renderRoot, layout, manual, fixedAspect, width, height, footprintWidth, footprintHeight, shell, skin, shellConfig } = input;
     let container = null;
+    let aspectFit = null;
+    const canFit = !manual && footprintWidth !== "full" && footprintHeight !== "full";
     let checkboxSlot = null;
     let dialog = null;
     let iframeSlot = null;
@@ -2931,6 +3194,8 @@ var Caputchin = (() => {
           const slot = document.createElement("slot");
           slot.setAttribute("part", "game-slot");
           iframeSlot.appendChild(slot);
+        } else if (fixedAspect && canFit) {
+          aspectFit = mountAspectFit(iframeSlot);
         }
         dialog.appendChild(iframeSlot);
         dialog.addEventListener("close", () => {
@@ -2981,6 +3246,8 @@ var Caputchin = (() => {
         if (!container) return;
         subSimple?.unmount();
         this.close();
+        aspectFit?.dispose();
+        aspectFit = null;
         container.remove();
         container = null;
         checkboxSlot = null;
@@ -3020,7 +3287,11 @@ var Caputchin = (() => {
       applyGeometry(_geometry) {
       },
       getIframeSlot() {
-        return iframeSlot;
+        return aspectFit?.box ?? iframeSlot;
+      },
+      useFixedAspect() {
+        if (!canFit || aspectFit || !iframeSlot || iframeSlot.querySelector("iframe")) return;
+        aspectFit = mountAspectFit(iframeSlot);
       },
       open() {
         if (!dialog) return;
@@ -3062,6 +3333,62 @@ var Caputchin = (() => {
       }
     };
   }
+  function stylePx(v) {
+    return v.endsWith("px") ? parseFloat(v) || null : null;
+  }
+  function mountAspectFit(slot) {
+    const box = document.createElement("div");
+    box.setAttribute("part", "game-fit-box");
+    const sizer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    sizer.setAttribute("part", "game-fit-sizer");
+    sizer.setAttribute("aria-hidden", "true");
+    sizer.setAttribute("viewBox", "0 0 4 3");
+    box.appendChild(sizer);
+    slot.appendChild(box);
+    let iframe = null;
+    let observedRoom = 0;
+    let written = null;
+    const fit = () => {
+      if (!iframe) return;
+      const w = stylePx(iframe.style.width) ?? iframe.offsetWidth;
+      const h = stylePx(iframe.style.height) ?? iframe.offsetHeight;
+      if (!w || !h) return;
+      box.style.setProperty("--cpt-fit-w", `${w}px`);
+      box.style.setProperty("--cpt-fit-ratio", String(w / h));
+      sizer.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      const room = observedRoom || box.clientWidth;
+      if (!room) return;
+      const scale = Math.min(1, room / w);
+      const transform = scale < 1 ? `scale(${scale})` : "";
+      if (written?.value === transform && written.read === iframe.style.transform) return;
+      iframe.style.transform = transform;
+      written = { value: transform, read: iframe.style.transform };
+    };
+    const sizes = typeof ResizeObserver === "function" ? new ResizeObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      if (entry) observedRoom = entry.contentRect.width;
+      fit();
+    }) : null;
+    sizes?.observe(box);
+    const iframeStyle = new MutationObserver(fit);
+    const children = new MutationObserver(() => {
+      const next = box.querySelector("iframe");
+      if (next === iframe) return;
+      iframeStyle.disconnect();
+      iframe = next;
+      if (iframe) iframeStyle.observe(iframe, { attributes: true, attributeFilter: ["style"] });
+      fit();
+    });
+    children.observe(box, { childList: true });
+    return {
+      box,
+      dispose() {
+        sizes?.disconnect();
+        iframeStyle.disconnect();
+        children.disconnect();
+      }
+    };
+  }
   var gameStylesInjected = /* @__PURE__ */ new WeakSet();
   function ensureGameStyles(root) {
     if (gameStylesInjected.has(root)) return;
@@ -3088,6 +3415,12 @@ var Caputchin = (() => {
       '[part="game-frame"][data-layout="inline"][data-width="full"]{width:100%}',
       '[part="game-iframe-slot"]{display:flex;flex-direction:column}',
       '[part="game-iframe-slot"] iframe{display:block;border:0;background:var(--cpt-skin-surface_bg)}',
+      // Inline: a game whose preferred (or auto-measured) width exceeds the
+      // frame narrows to it instead of being cut at the frame's edge. The frame
+      // is capped by its host (max-width:100% set at mount for width="auto"),
+      // so this is what keeps a wide game inside a phone-width container. The
+      // overlay dialog has its own clamp below.
+      '[part="game-frame"][data-layout="inline"] [part="game-iframe-slot"] iframe{max-width:100%}',
       // When the customer pins the inline frame size (width/height attr), the
       // iframe stretches to fill the slot instead of staying at the game's
       // manifest preferred size.
@@ -3165,6 +3498,31 @@ var Caputchin = (() => {
       '[part="game-overlay-dialog"][data-fill-x="true"] [part="game-iframe-slot"] iframe{width:100%!important}',
       '[part="game-overlay-dialog"][data-fill-y="true"] [part="game-iframe-slot"]{align-items:stretch}',
       '[part="game-overlay-dialog"][data-fill-y="true"] [part="game-iframe-slot"] iframe{height:100%!important}',
+      // Fixed-aspect fit box (mountAspectFit): the sizer is as wide as the game,
+      // capped to the room, its height from the viewBox aspect; the box hugs it.
+      // The iframe sits at its own pixel size at the box's top-left corner and
+      // is scaled down by script. !important beats the inline and overlay iframe
+      // max-width/max-height clamps above, which would otherwise narrow the game
+      // instead of letting the box scale it.
+      '[part="game-fit-box"]{position:relative;overflow:hidden;flex:0 1 auto;min-width:0;max-width:100%}',
+      // Inline: hug the sizer on the start side (the frame can be wider than a
+      // small game, e.g. the badge row). Inline only: in the overlay slot the
+      // cross axis is vertical and the box stays centered.
+      '[part="game-frame"][data-layout="inline"] [part="game-fit-box"]{align-self:flex-start}',
+      '[part="game-fit-sizer"]{display:block;width:var(--cpt-fit-w,400px);max-width:100%;height:auto;pointer-events:none}',
+      '[part="game-fit-box"] iframe{position:absolute;top:0;left:0;transform-origin:0 0;max-width:none!important;max-height:none!important}',
+      // Overlay: also keep the scaled game within the viewport height (modal:
+      // the 90vh dialog cap minus its 1rem padding; fullscreen: the viewport),
+      // width bounded to height x aspect so a landscape phone fits the game too.
+      '[part="game-overlay-dialog"][data-layout="modal"] [part="game-fit-sizer"]{width:min(var(--cpt-fit-w,400px),calc((90vh - 2rem) * var(--cpt-fit-ratio,1.3333)))}',
+      '[part="game-overlay-dialog"][data-layout="fullscreen"] [part="game-fit-sizer"]{width:min(var(--cpt-fit-w,400px),calc(100vh * var(--cpt-fit-ratio,1.3333)))}',
+      // dvh behind @supports, not as a second declaration: with var() inside, an
+      // unsupported unit is only found at computed-value time and would unset
+      // the width instead of falling back to the vh line.
+      "@supports (height:1dvh){",
+      '[part="game-overlay-dialog"][data-layout="modal"] [part="game-fit-sizer"]{width:min(var(--cpt-fit-w,400px),calc((90dvh - 2rem) * var(--cpt-fit-ratio,1.3333)))}',
+      '[part="game-overlay-dialog"][data-layout="fullscreen"] [part="game-fit-sizer"]{width:min(var(--cpt-fit-w,400px),calc(100dvh * var(--cpt-fit-ratio,1.3333)))}',
+      "}",
       '[part="game-overlay-close"]{position:absolute;top:0.5rem;inset-inline-end:0.75rem;width:2rem;height:2rem;border:0;border-radius:50%;background:var(--cpt-skin-close_btn_bg);color:var(--cpt-skin-text_primary);font-size:1.5rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:1}',
       // --- show / hide animation (CSS @starting-style + transition-behavior:allow-discrete) ---
       // Modal: 180ms scale + fade. Fullscreen: 220ms slide-up + fade.
@@ -3501,7 +3859,13 @@ var Caputchin = (() => {
           message: `Widget bootstrap returned no marketplace bundle for game "${id}"`
         };
       }
-      return { ok: true, url: game.url, integrity: game.integrity };
+      return {
+        ok: true,
+        url: game.url,
+        integrity: game.integrity,
+        preferred: game.preferred ?? null,
+        responsive: game.responsive
+      };
     } catch (err) {
       return {
         ok: false,
@@ -3564,6 +3928,7 @@ var Caputchin = (() => {
     const gameId = resolveGameId(cfg);
     let url = cfg.gameSrc;
     let integrity = null;
+    let sizing;
     if (gameId && !url) {
       const bundle = prefetched && prefetched.gameId === gameId ? prefetched : null;
       if (bundle) {
@@ -3583,9 +3948,24 @@ var Caputchin = (() => {
         }
         url = resolution.url;
         integrity = resolution.integrity;
+        sizing = { preferred: resolution.preferred, responsive: resolution.responsive };
       }
     }
-    return { url, integrity, gameId };
+    return { url, integrity, gameId, sizing };
+  }
+  function adoptLateSizing(state, sizing) {
+    if (!sizing || state.gameBundle) return;
+    const { width, height } = sizing.preferred ?? {};
+    if (typeof width === "number" || typeof height === "number") {
+      state.gamePreferred = {
+        ...typeof width === "number" ? { width } : {},
+        ...typeof height === "number" ? { height } : {}
+      };
+    }
+    if (sizing.responsive === false && width !== "full" && height !== "full") {
+      state.gameResponsive = false;
+      state.gamePresentation?.useFixedAspect();
+    }
   }
   async function runGameWithVerify(el, state, apiHost) {
     const cfg = state.config;
@@ -3595,6 +3975,7 @@ var Caputchin = (() => {
     }, state.gameBundle ?? null);
     if (resolved.url === null && resolved.gameId !== null) return;
     const { url: gameUrl, integrity, gameId } = resolved;
+    adoptLateSizing(state, resolved.sizing);
     const { client, getWrappedToken, awaitSeed: awaitSeed2, isCleared } = setupCapSession(state, apiHost, cfg.sitekey, gameId, state.gateTicket ?? null);
     const dispatchStart = () => emitStart(el, gameId);
     const presentation = state.gamePresentation ?? null;
@@ -3658,6 +4039,7 @@ var Caputchin = (() => {
     }, state.gameBundle ?? null);
     if (resolved.url === null && resolved.gameId !== null) return;
     const { url: gameUrl, integrity, gameId } = resolved;
+    adoptLateSizing(state, resolved.sizing);
     if (gameId === null && gameUrl === null) {
       console.warn("[caputchin] game widget mounted without sitekey + without game configured; widget is inert");
       return;
@@ -3772,6 +4154,7 @@ var Caputchin = (() => {
         game: state.config.game ?? null,
         games: state.config.games ?? null,
         locale: resolveLocaleSignal(state.config.locale),
+        nextLangs: resolveGameNextLangsSignal(state.config.locale),
         skin: resolveSkinSignal(state.config.skin),
         signal: abort.signal
       };
@@ -3793,6 +4176,7 @@ var Caputchin = (() => {
         const bootstrap = result.kind === "ok" ? result.response : null;
         this.state.gameResolved = bootstrap?.game?.resolved ?? null;
         this.state.gamePreferred = bootstrap?.game?.preferred ?? null;
+        this.state.gameResponsive = bootstrap?.game?.responsive !== false;
         const requiresGame = bootstrap?.requiresGame === true;
         this.state.requiresGame = requiresGame;
         this.state.gateTicket = bootstrap?.ticket ?? null;
@@ -3826,7 +4210,7 @@ var Caputchin = (() => {
       this.lastWidgetResolved = resolved;
       const shell = buildWidgetShell(resolved?.locale ?? null);
       if (shell.direction === "rtl") this.setAttribute("dir", "rtl");
-      const skin = buildWidgetShellSkin(resolved?.skin ?? null);
+      const skin = buildWidgetShellSkin(resolved?.skin ?? null, resolveSkinSignal(this.state.config?.skin));
       this.setAttribute("data-skin-theme", skin.theme);
       applySkinVars(this, skin.palette);
       const shellConfig = buildWidgetShellConfig(resolved?.config ?? null);
@@ -3846,6 +4230,7 @@ var Caputchin = (() => {
         footprintHeight: footprint.height,
         layout,
         manual: isManual,
+        fixedAspect: state.gameResponsive === false,
         shell,
         skin,
         shellConfig
@@ -4060,14 +4445,18 @@ var Caputchin = (() => {
     /** Refetch bootstrap with the new signals, then re-theme the shell in place.
      *  The embedded game's own theme rides the NEXT kickoff (state.gameResolved is
      *  refreshed here); a live in-progress iframe is left untouched (D2). On any
-     *  non-`ok` result we keep the current theme (no flash to bundled). */
+     *  non-`ok` result we keep a server-resolved theme (no flash to bundled). */
     reskinRefetch() {
       const state = this.state;
       if (!state.config) return;
-      if (state.config.sitekey === null && state.config.game === null && state.config.games === null) return;
+      const bundledOnly = state.config.sitekey === null && state.config.game === null && state.config.games === null;
       const cfg = this.reinspectGameConfig();
       if (!cfg) return;
       state.config = cfg;
+      if (bundledOnly) {
+        this.applyWidgetAxes(null);
+        return;
+      }
       this.reskinEpoch += 1;
       const epoch = this.reskinEpoch;
       this.reskinAbort?.abort();
@@ -4079,25 +4468,33 @@ var Caputchin = (() => {
         game: state.config.game ?? null,
         games: state.config.games ?? null,
         locale: resolveLocaleSignal(state.config.locale),
+        nextLangs: resolveGameNextLangsSignal(state.config.locale),
         skin: resolveSkinSignal(state.config.skin),
         signal: abort.signal
       }).then((result) => {
         if (epoch !== this.reskinEpoch || this.state !== state || !this.state.connected || !this.state.config) return;
-        if (result.kind !== "ok") return;
+        if (result.kind !== "ok") {
+          if (!this.lastWidgetResolved?.skin) this.applyWidgetAxes(this.lastWidgetResolved);
+          return;
+        }
         this.applyResolvedAxes(result.response);
       });
     }
     applyResolvedAxes(response) {
       this.lastWidgetResolved = response.widget?.resolved ?? this.lastWidgetResolved;
-      const shell = buildWidgetShell(response.widget?.resolved?.locale ?? null);
-      const skin = buildWidgetShellSkin(response.widget?.resolved?.skin ?? null);
+      this.applyWidgetAxes(response.widget?.resolved ?? null);
+      this.state.gameResolved = response.game?.resolved ?? this.state.gameResolved;
+    }
+    /** Re-theme the shell in place from resolved widget axes (null = bundled). */
+    applyWidgetAxes(resolved) {
+      const shell = buildWidgetShell(resolved?.locale ?? null);
+      const skin = buildWidgetShellSkin(resolved?.skin ?? null, resolveSkinSignal(this.state.config?.skin));
       this.setAttribute("data-skin-theme", skin.theme);
       if (shell.direction === "rtl") this.setAttribute("dir", "rtl");
       else this.removeAttribute("dir");
       applySkinVars(this, skin.palette);
       this.state.gamePresentation?.applySkin(skin);
       this.state.gamePresentation?.applyLocale(shell);
-      this.state.gameResolved = response.game?.resolved ?? this.state.gameResolved;
     }
   };
   /** @internal Custom Element observed attributes. */
